@@ -221,8 +221,13 @@ class BlockSubmitter:
         return rec
 
     async def wait_idle(self) -> None:
-        while self._tasks:
-            await asyncio.gather(*list(self._tasks), return_exceptions=True)
+        # Nur auf wirklich laufende Aufgaben warten. Das Aufraeumen der Menge (done-Callback) kann einen Schleifendurchlauf spaeter
+        # kommen; wer darauf wartet, drehte sich ohne zu warten im Kreis und blockierte die Ereignisschleife.
+        while True:
+            pending = [t for t in self._tasks if not t.done()]
+            if not pending:
+                return
+            await asyncio.gather(*pending, return_exceptions=True)
 
     # -- Einreichung ------------------------------------------------------
     async def _submit(self, rec: BlockRecord) -> None:
