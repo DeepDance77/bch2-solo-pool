@@ -1,0 +1,59 @@
+name: Probe
+# Einmalige Messung der Bitcoin-Cash-II-Node im GitHub-Lauf (Release-Dateien, Hashes, Regtest-Daten). Aendert nichts, veroeffentlicht nichts.
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/probe.yml"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+      UPSTREAM: BitcoincashII/bitcoincashII-core
+    steps:
+      - name: Releases und Dateien
+        run: |
+          gh release list -R "$UPSTREAM" --limit 10 || true
+          for t in $(gh release list -R "$UPSTREAM" --limit 4 --json tagName,isPrerelease --jq '.[].tagName'); do
+            echo "== $t"; gh release view "$t" -R "$UPSTREAM" --json publishedAt,isPrerelease,assets --jq '{publishedAt,isPrerelease,assets:[.assets[]|{name,size,digest}]}'
+          done
+      - name: Herunterladen und Pruefsummen
+        run: |
+          mkdir -p /tmp/bch2 && cd /tmp/bch2
+          TAG=$(gh release list -R "$UPSTREAM" --limit 10 --json tagName,isPrerelease --jq '[.[]|select(.isPrerelease==false)][0].tagName')
+          echo "TAG=$TAG" | tee -a "$GITHUB_ENV"
+          gh release download "$TAG" -R "$UPSTREAM" --pattern '*linux*' --pattern '*SHA*' --pattern '*sums*' || true
+          ls -la; sha256sum * || true
+      - name: Regtest-Messung (x86_64)
+        run: |
+          cd /tmp/bch2
+          f=$(ls | grep -i 'x86_64.*linux.*\.tar\.gz$' | head -1); echo "x86_64-Datei: $f"
+          mkdir x && tar -xzf "$f" -C x && find x -type f \( -name 'bitcoind*' -o -name 'bitcoin-cli*' -o -name '*bitcoind' \) | head
+          B=$(find x -type f -name '*bitcoind' -o -type f -name 'bitcoind' | head -1); C=$(dirname "$B")/$(ls $(dirname "$B") | grep -i 'cli$' | head -1)
+          echo "daemon=$B cli=$C"; "$B" --version | head -3
+          mkdir d1 d2
+          "$B" -regtest -daemon -datadir=$PWD/d1 -rpcuser=u -rpcpassword=p -rpcport=19001 -port=19002 -listen=1 -fallbackfee=0.0001
+          "$B" -regtest -daemon -datadir=$PWD/d2 -rpcuser=u -rpcpassword=p -rpcport=19003 -port=19004 -listen=1 -connect=127.0.0.1:19002 -fallbackfee=0.0001
+          sleep 8
+          cli() { "$C" -regtest -datadir=$PWD/d1 -rpcuser=u -rpcpassword=p -rpcport=19001 "$@"; }
+          cli getnetworkinfo | head -12
+          cli getblockchaininfo | head -30
+          A=$(cli getnewaddress 2>&1 || true); echo "addr=$A"
+          cli validateaddress "$A" || true
+          cli generatetoaddress 3 "$A" || cli generate 3 || true
+          cli getblockcount
+          echo "--- GBT ohne rules"; cli getblocktemplate '{"rules":[]}' 2>&1 | head -60
+          echo "--- GBT mit segwit"; cli getblocktemplate '{"rules":["segwit"]}' 2>&1 | head -60
+          echo "--- Coinbase des letzten Blocks"; cli getblock "$(cli getbestblockhash)" 2 | head -80
+          echo "--- Chainparams-Hinweise"; cli getmininginfo; cli getdeploymentinfo 2>&1 | head -40
+      - name: aarch64-Binary pruefen
+        run: |
+          cd /tmp/bch2
+          f=$(ls | grep -i 'aarch64.*linux.*\.tar\.gz$' | head -1); echo "aarch64-Datei: $f"
+          mkdir a && tar -xzf "$f" -C a
+          B=$(find a -type f -name '*bitcoind' | head -1); echo "$B"
+          file "$B"; readelf -d "$B" | grep NEEDED; readelf -lW "$B" | grep LOAD | head -3
+          strings "$B" | grep -ci jemalloc || true
