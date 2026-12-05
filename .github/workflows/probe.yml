@@ -11,18 +11,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      BASE: https://github.com/BitcoincashII/bitcoincashII-core/releases/download
-      VER: 27.0.2
+      BASE: https://gitlab.com/bitcoincashII/bitcoincashII-core/-/releases
+      VER: 27.0.4
     steps:
       - name: Herunterladen und Pruefsummen
         run: |
           mkdir -p /tmp/bch2 && cd /tmp/bch2
-          curl -sIL "https://github.com/BitcoincashII/bitcoincashII-core/releases" | head -3 || true
-          for n in linux64 x86_64-linux-gnu aarch64-linux-gnu arm64-linux aarch64-linux linux-arm64 arm-linux-gnueabihf; do
+          curl -sIL "$BASE/v$VER" | head -3 || true
+          for n in linux64 linux-aarch64; do
             f="bitcoincashII-$VER-$n.tar.gz"
-            if curl -fsSL -o "$f" "$BASE/v$VER/$f"; then echo "OK  $f"; else rm -f "$f"; echo "---  $f nicht vorhanden"; fi
+            if curl -fsSL -o "$f" "$BASE/v$VER/downloads/$f"; then echo "OK  $f"; else rm -f "$f"; echo "---  $f nicht vorhanden"; fi
           done
-          for f in SHA256SUMS SHA256SUMS.asc SHA256SUMS.txt; do curl -fsSL -o "$f" "$BASE/v$VER/$f" && echo "OK $f" || rm -f "$f"; done
+          for f in SHA256SUMS SHA256SUMS.txt SHA256SUMS.asc; do curl -fsSL -o "$f" "$BASE/v$VER/downloads/$f" && echo "OK $f" || rm -f "$f"; done
           ls -la; sha256sum *.tar.gz || true; cat SHA256SUMS 2>/dev/null || true
       - name: Regtest-Messung (x86_64)
         run: |
