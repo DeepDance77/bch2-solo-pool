@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Bitcoin Cash II-Version laden
         run: grep -v '^#' bch2-node/versions.env >> "$GITHUB_ENV"
-      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-qemu-action@v4
       - uses: docker/setup-buildx-action@v3
       - name: Pool-Image (amd64 + arm64), ohne Veroeffentlichung
         uses: docker/build-push-action@v6
