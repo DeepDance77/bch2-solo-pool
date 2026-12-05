@@ -1,0 +1,41 @@
+name: Regtest gegen echte Node
+# Startet die ECHTE Bitcoin-Cash-II-Node (Release v27.0.4, Pruefsumme aus bch2-node/versions.env) im Regtest und laesst den Pool
+# mit dem Testminer drei Bloecke finden, die die Node annehmen muss. Aendert nichts, veroeffentlicht nichts.
+on:
+  workflow_dispatch:
+  workflow_call:
+  push:
+    paths: ["stratum/**", "common/**", "backend/**", "scripts/regtest_e2e.py", "bch2-node/versions.env", ".github/workflows/regtest-e2e.yml"]
+permissions:
+  contents: read
+jobs:
+  regtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Node holen und Pruefsumme pruefen
+        run: |
+          . bch2-node/versions.env
+          mkdir -p /tmp/n && cd /tmp/n
+          curl -fsSL -o node.tgz "$BCH2_URL_AMD64"
+          echo "$BCH2_SHA256_AMD64  node.tgz" | sha256sum -c -
+          tar -xzf node.tgz
+          find . -name bitcoincashIId -o -name bitcoincashII-cli
+      - name: Zwei verbundene Regtest-Nodes starten
+        run: |
+          cd /tmp/n
+          B=$(find . -name bitcoincashIId | head -1); echo "B=$PWD/$B" >> "$GITHUB_ENV"
+          mkdir d1 d2
+          "$B" -regtest -daemon -datadir=$PWD/d1 -rpcuser=u -rpcpassword=p -rpcport=19001 -port=19002 -listen=1 -disablewallet
+          "$B" -regtest -daemon -datadir=$PWD/d2 -rpcuser=u -rpcpassword=p -rpcport=19003 -port=19004 -listen=1 -connect=127.0.0.1:19002 -disablewallet
+          sleep 10
+          C=$(find . -name bitcoincashII-cli | head -1)
+          "$PWD/$C" -regtest -datadir=$PWD/d1 -rpcuser=u -rpcpassword=p -rpcport=19001 getconnectioncount
+      - name: Pool-Tests (Python)
+        run: PYTHONPATH=common:backend:tests:stratum python -m unittest discover -s tests -q
+      - name: Blockfindung gegen die echte Node
+        run: PYTHONPATH=common:backend:tests:stratum python scripts/regtest_e2e.py --rpc-url http://127.0.0.1:19001/ --rpc-user u --rpc-password p --blocks 3

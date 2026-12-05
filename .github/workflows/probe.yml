@@ -1,5 +1,5 @@
 name: Probe
-# Einmalige Messung der Bitcoin-Cash-II-Node im GitHub-Lauf (Release-Dateien, Hashes, Regtest-Daten). Aendert nichts, veroeffentlicht nichts.
+# Einmalige Messung der Bitcoin-Cash-II-Node v27.0.4 im GitHub-Lauf: Hauptnetz-Adressen (offline gestartet), Legacy-Adressen, glibc-Anforderung.
 on:
   workflow_dispatch:
   push:
@@ -9,54 +9,37 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    env:
-      BASE: https://gitlab.com/bitcoincashII/bitcoincashII-core/-/releases
-      VER: 27.0.4
+    timeout-minutes: 15
     steps:
-      - name: Herunterladen und Pruefsummen
+      - name: Node holen
         run: |
-          mkdir -p /tmp/bch2 && cd /tmp/bch2
-          curl -sIL "$BASE/v$VER" | head -3 || true
-          for n in linux64 linux-aarch64; do
-            f="bitcoincashII-$VER-$n.tar.gz"
-            if curl -fsSL -o "$f" "$BASE/v$VER/downloads/$f"; then echo "OK  $f"; else rm -f "$f"; echo "---  $f nicht vorhanden"; fi
-          done
-          for f in SHA256SUMS SHA256SUMS.txt SHA256SUMS.asc; do curl -fsSL -o "$f" "$BASE/v$VER/downloads/$f" && echo "OK $f" || rm -f "$f"; done
-          ls -la; sha256sum *.tar.gz || true; cat SHA256SUMS 2>/dev/null || true
-      - name: Regtest-Messung (x86_64)
+          mkdir -p /tmp/n && cd /tmp/n
+          U=https://gitlab.com/bitcoincashII/bitcoincashII-core/-/releases/v27.0.4/downloads
+          curl -fsSL -o x.tgz $U/bitcoincashII-27.0.4-linux64.tar.gz; curl -fsSL -o a.tgz $U/bitcoincashII-27.0.4-linux-aarch64.tar.gz
+          mkdir x a; tar -xzf x.tgz -C x; tar -xzf a.tgz -C a
+          echo "B=$(find $PWD/x -name bitcoincashIId)" >> "$GITHUB_ENV"; echo "C=$(find $PWD/x -name bitcoincashII-cli)" >> "$GITHUB_ENV"
+          echo "AB=$(find $PWD/a -name bitcoincashIId)" >> "$GITHUB_ENV"
+      - name: glibc-Anforderung und Bibliotheken
         run: |
-          cd /tmp/bch2
-          f=$(ls | grep -i 'linux64\|x86_64' | head -1); echo "Datei: $f"
-          mkdir x && tar -xzf "$f" -C x && find x -type f | head -20
-          B=$(find x -type f -name 'bitcoincashIId' | head -1); C=$(find x -type f -name 'bitcoincashII-cli' | head -1)
-          echo "daemon=$B cli=$C"; "$B" --version | head -3
-          mkdir d1 d2
-          "$B" -regtest -daemon -datadir=$PWD/d1 -rpcuser=u -rpcpassword=p -rpcport=19001 -port=19002 -listen=1 -fallbackfee=0.0001
-          "$B" -regtest -daemon -datadir=$PWD/d2 -rpcuser=u -rpcpassword=p -rpcport=19003 -port=19004 -listen=1 -connect=127.0.0.1:19002 -fallbackfee=0.0001
-          sleep 10
-          cli() { "$C" -regtest -datadir=$PWD/d1 -rpcuser=u -rpcpassword=p -rpcport=19001 "$@"; }
-          cli getnetworkinfo | head -14
-          cli getblockchaininfo | head -30
-          cli createwallet w 2>&1 | head -3 || true
-          A=$(cli getnewaddress 2>&1 || true); echo "addr=$A"
-          cli validateaddress "$A" || true
-          cli generatetoaddress 3 "$A" || true
-          cli getblockcount
-          echo "--- GBT ohne rules"; cli getblocktemplate '{"rules":[]}' 2>&1 | head -70
-          echo "--- GBT mit segwit"; cli getblocktemplate '{"rules":["segwit"]}' 2>&1 | head -70
-          echo "--- Coinbase des letzten Blocks"; cli getblock "$(cli getbestblockhash)" 2 | head -80
-          echo "--- Mining/Deployments"; cli getmininginfo; cli getdeploymentinfo 2>&1 | head -40
-          echo "--- Testnet-Adresse"; mkdir t; "$B" -testnet -daemon -datadir=$PWD/t -rpcuser=u -rpcpassword=p -rpcport=19011 -port=19012 -connect=0 ; sleep 6
-          "$C" -testnet -datadir=$PWD/t -rpcuser=u -rpcpassword=p -rpcport=19011 createwallet w >/dev/null 2>&1; "$C" -testnet -datadir=$PWD/t -rpcuser=u -rpcpassword=p -rpcport=19011 getnewaddress
-          "$C" -testnet -datadir=$PWD/t -rpcuser=u -rpcpassword=p -rpcport=19011 getnetworkinfo | grep -i 'localaddresses\|subversion\|protocol'
-          "$C" -testnet -datadir=$PWD/t -rpcuser=u -rpcpassword=p -rpcport=19011 stop
-      - name: aarch64-Binary pruefen
+          for f in "$B" "$AB"; do echo "== $f"; objdump -T "$f" | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1; objdump -T "$f" | grep -o 'GLIBCXX_[0-9.]*' | sort -Vu | tail -1; done
+          ldd "$B"
+      - name: Start in debian:bookworm-slim (wie im Image)
         run: |
-          cd /tmp/bch2
-          f=$(ls | grep -i 'aarch64\|arm64' | head -1); echo "aarch64-Datei: ${f:-keine}"
-          [ -n "$f" ] || exit 0
-          mkdir a && tar -xzf "$f" -C a
-          B=$(find a -type f -name 'bitcoincashIId' | head -1); echo "$B"
-          file "$B"; readelf -d "$B" | grep NEEDED; readelf -lW "$B" | grep LOAD | head -3
-          strings "$B" | grep -ci jemalloc || true
+          docker run --rm -v "$(dirname $B):/b:ro" debian:bookworm-slim sh -c 'apt-get update -qq >/dev/null && apt-get install -y -qq libatomic1 >/dev/null; ldd /b/bitcoincashIId | grep -i "not found" || echo "alle Bibliotheken gefunden"; /b/bitcoincashIId --version | head -2'
+      - name: Hauptnetz offline (Adressen, Netzparameter)
+        run: |
+          cd /tmp/n; mkdir m; "$B" -daemon -datadir=$PWD/m -rpcuser=u -rpcpassword=p -rpcport=19021 -port=19022 -connect=0 -listen=0 -dnsseed=0; sleep 8
+          cli() { "$C" -datadir=$PWD/m -rpcuser=u -rpcpassword=p -rpcport=19021 "$@"; }
+          cli getblockchaininfo | head -6; cli getnetworkinfo | grep -i 'subversion\|protocol'
+          cli createwallet w | head -2
+          for t in "" legacy p2sh-segwit bech32; do echo "-- addresstype '$t'"; cli getnewaddress "" $t 2>&1 | head -2; done
+          A=$(cli getnewaddress); echo "main addr: $A"; cli validateaddress "$A"
+          L=$(cli getnewaddress "" legacy 2>&1); echo "legacy: $L"; cli validateaddress "$L" 2>&1 | head -12
+          cli getblocktemplate '{"rules":["segwit"]}' 2>&1 | head -3
+          cli stop
+      - name: Regtest Legacy-Adressen
+        run: |
+          cd /tmp/n; mkdir r; "$B" -regtest -daemon -datadir=$PWD/r -rpcuser=u -rpcpassword=p -rpcport=19031 -port=19032 -connect=0; sleep 6
+          cli() { "$C" -regtest -datadir=$PWD/r -rpcuser=u -rpcpassword=p -rpcport=19031 "$@"; }
+          cli createwallet w >/dev/null; L=$(cli getnewaddress "" legacy 2>&1); echo "regtest legacy: $L"; cli validateaddress "$L" | head -8
+          cli getnetworkinfo | grep -i '"version"'; cli stop
