@@ -13,7 +13,7 @@ PolyForm Strict License 1.0.0 (`LICENSE`): nichtkommerzielle Nutzung erlaubt, Ve
 | uvicorn | ASGI-Server | BSD-3-Clause |
 | websockets | WebSocket für uvicorn | BSD-3-Clause |
 | React, React DOM | Dashboard | MIT |
-| Bitcoin Cash II Core 29.2.0 (offizielles Release-Binary) | Node (eigener Container) | MIT |
+| Bitcoin Cash II Core 27.0.4 (offizielles Release-Binary, GitLab) | Node (eigener Container) | MIT |
 | tini | Init im Pool-Container | MIT |
 
 ## Nur Entwicklung / Test

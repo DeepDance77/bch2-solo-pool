@@ -3,14 +3,14 @@
 Eigene Bitcoin Cash II Full Node mit Stratum-V1-Solo-Mining-Pool für Raspberry Pi 5 (ARM64), 5tratumOS und Umbrel.
 
 ## Funktionsübersicht
-- Bitcoin Cash II Core 29.2.0 als eigener Container (RPC bleibt intern), eigener Stratum-V1-Solo-Pool (SHA256d), ein Pool-Prozess mit Dashboard.
+- Bitcoin Cash II Core 27.0.4 als eigener Container (RPC bleibt intern), eigener Stratum-V1-Solo-Pool (SHA256d), ein Pool-Prozess mit Dashboard.
 - Blockfindung zuerst: jeder Hash ≤ Netzwerk-Target wird gebaut, gegengeprüft, mit Journal eingereicht und bis zur Reife verfolgt; Datenbank und Oberfläche sind davon unabhängig.
 - VarDiff je Miner, Miner-Verwaltung, Hashrate-Fenster, Blockhistorie, Diagnose-Export je Block, Backup/Restore.
 - Dashboard (React): Übersicht, Miner, Blöcke, Diagnose, Verbindung, Einstellungen.
 - Keine privaten Schlüssel im Pool: Auszahlung per Coinbase direkt an **deine** Adresse.
 
 ## Status: in Entwicklung (0.1.0)
-Getestet gegen eine simulierte Node **und** gegen einen echten BCH2 Core 29.2.0 im Regtest (drei vom Pool gefundene Blöcke wurden von der Node angenommen). **Nicht gelaufen:** Mainnet, Docker-Bau, Raspberry Pi, umbrelOS, 5tratumOS, echter Blockfund mit einem Miner. Die Mining-Funktion ist **nicht als produktionsreif freigegeben**. Offene Prüfungen: [`docs/LIVE-CHECKS.md`](docs/LIVE-CHECKS.md). Die Node ist das offizielle BCH2 Core-Release-Binary; es nutzt kein jemalloc und sollte auf dem Raspberry Pi 5 laufen, ist dort aber ungetestet ([`docs/03-node.md`](docs/03-node.md)).
+Getestet gegen eine simulierte Node **und** gegen die echte Bitcoin-Cash-II-Node v27.0.4 im Regtest (im GitHub-Lauf: drei vom Pool gefundene Blöcke wurden von der Node angenommen, Messwerte in [`docs/01-messung.md`](docs/01-messung.md)). **Nicht gelaufen:** Mainnet, Raspberry Pi, umbrelOS, 5tratumOS, echter Blockfund mit einem Miner. Die Mining-Funktion ist **nicht als produktionsreif freigegeben**. Offene Prüfungen: [`docs/LIVE-CHECKS.md`](docs/LIVE-CHECKS.md). Die Node ist das offizielle Release-Binary von GitLab; es nutzt kein jemalloc und hat ein aarch64-Paket, ist auf dem Raspberry Pi 5 aber ungetestet ([`docs/03-node.md`](docs/03-node.md)). **Bitcoin Cash II ist ein junges, kaum gehandeltes Projekt** (Start März 2026; im April 2026 gab es eine Kettenspaltung mit Pflicht-Update): Der Wert eines gefundenen Blocks ist unsicher.
 
 Läuft neben den anderen Solo Pools (Peercoin, eCash, DigiByte) auf demselben Pi: eigene Ports (Dashboard 8784, Stratum 9880, P2P 8339).
 
@@ -23,7 +23,7 @@ Raspberry Pi 5 (4 GB, besser 8 GB) mit SSD, oder ein AMD64-/ARM64-Linux-Rechner;
 - **5tratumOS:** [`docs/17-5tratumos.md`](docs/17-5tratumos.md) (Einbindung fremder Stores ungeklärt).
 
 ## Auszahladresse (Wallet)
-Der Pool hält keine Schlüssel. Erzeuge eine Adresse in **deiner eigenen** Bitcoin-Cash-II-Wallet (Bitcoin Cash II Qt oder eine Hardware-Wallet), trage sie im Dashboard unter *Einstellungen → Auszahlung* ein und bestätige. Die Adresse muss zum Netz passen (Mainnet `bitcoincashii:q…` oder `bitcoincashii:p…`). Block-Belohnungen werden direkt an sie ausgezahlt, reif nach 100 Blöcken (Regeln der Node, im Regtest nicht ausgewertet). Details: [`docs/06-coinbase.md`](docs/06-coinbase.md).
+Der Pool hält keine Schlüssel. Erzeuge eine Adresse in **deiner eigenen** Bitcoin-Cash-II-Wallet (Bitcoin Cash II Qt oder eine Hardware-Wallet), trage sie im Dashboard unter *Einstellungen → Auszahlung* ein und bestätige. Die Adresse muss zum Netz passen (Mainnet `bitcoincashii:q…`, gemessen an der Node). Block-Belohnungen werden direkt an sie ausgezahlt, reif nach 100 Blöcken (Regeln der Node, im Regtest nicht ausgewertet). Details: [`docs/06-coinbase.md`](docs/06-coinbase.md).
 
 ## Miner einrichten
 URL `stratum+tcp://<IP-des-Pools>:9880`, Benutzer `<Adresse ohne bitcoincashii:>.<Workername>` (oder nur der Workername, wenn die Adresse eingestellt ist), Passwort `x`. Die Seite *Verbindung* im Dashboard zeigt kopierfertige Angaben.
@@ -76,4 +76,4 @@ Frontend: `cd frontend && npm install && npm test`.
 - [`docs/LIVE-CHECKS.md`](docs/LIVE-CHECKS.md) Prüfungen, die nur auf echter Hardware möglich sind
 
 ## Lizenz
-[PolyForm Strict License 1.0.0](LICENSE): Nutzung für nichtkommerzielle Zwecke ist erlaubt (privat, Hobby, Bildung, gemeinnützig). Verändern, Weiterbauen, Weitergeben und kommerzielle Nutzung sind ohne Erlaubnis des Urhebers nicht erlaubt. Name und Logo „DeepDance“ gehören dem Projekt. Fremde Bestandteile (Bitcoin ABC, Peercoin Core, Bibliotheken) behalten ihre eigenen Lizenzen, siehe [`docs/19-lizenzen-abhaengigkeiten.md`](docs/19-lizenzen-abhaengigkeiten.md). Enthält keinen Code aus 5tratumOS, AxeSuite oder ckpool.
+[PolyForm Strict License 1.0.0](LICENSE): Nutzung für nichtkommerzielle Zwecke ist erlaubt (privat, Hobby, Bildung, gemeinnützig). Verändern, Weiterbauen, Weitergeben und kommerzielle Nutzung sind ohne Erlaubnis des Urhebers nicht erlaubt. Name und Logo „DeepDance“ gehören dem Projekt. Fremde Bestandteile (Bitcoin Cash II Core, Bibliotheken) behalten ihre eigenen Lizenzen, siehe [`docs/19-lizenzen-abhaengigkeiten.md`](docs/19-lizenzen-abhaengigkeiten.md). Enthält keinen Code aus 5tratumOS, AxeSuite oder ckpool.

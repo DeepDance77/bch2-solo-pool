@@ -1,12 +1,11 @@
 # Änderungen
 
 ## 0.1.0
-Erste Version des BCH2 Solo Pools, abgeleitet vom eCash Solo Pool 0.1.8.
-- Node: **Bitcoin Cash II Core 29.2.0** (offizielles Release-Binary, MIT; amd64 und arm64). Port P2P 8339, RPC 8342 (intern).
+Erste Version des BCH2 Solo Pools. Der Pool-Kern (Segwit-Coinbase mit Witness-Commitment) stammt aus dem DigiByte Solo Pool, die Adressen (CashAddr) und die Oberfläche aus dem Bitcoin Cash Solo Pool.
+- Node: **Bitcoin Cash II Core 27.0.4** (offizielles Release-Binary von GitLab, MIT; amd64 und arm64; SHA256 gegen die SHA256SUMS des Releases geprüft). P2P 8339, RPC 8342 (intern).
 - Stratum V1, SHA256d. Pool-Ports: Dashboard 8784, Stratum 9880.
-- **8 Nachkommastellen** (1 BCH2 = 100.000.000 Satoshi); eCash rechnet mit 2.
-- **Keine Pflichtausgaben** in der Coinbase: die ganze Belohnung geht an die eigene Adresse. Nennt eine Blockvorlage künftig doch welche, baut der Pool keinen Block („unsupported-coinbase-rule“).
-- Adressen: CashAddr `bitcoincashii:` (Test `bchiitest:`, Regtest `bchreg:`) und Legacy; Token-Adressen und Adressen anderer Coins werden abgelehnt.
+- Blockvorlage mit `rules: ["segwit"]` (ohne die Regel antwortet die Node mit Fehler -8), Coinbase mit Auszahlung **und** Witness-Commitment. Keine Pflichtausgaben an Dritte (gemessen).
+- 8 Nachkommastellen (1 BCH2 = 100.000.000 Satoshi).
+- Adressen: CashAddr `bitcoincashii:` (Hauptnetz, gemessen), `bchiitest:` (Test, gemessen), `bchreg:` (Regtest, gemessen). Die Node erzeugt nur CashAddr (Typen legacy, p2sh-segwit und bech32 liefern Fehler -5). Alte Base58-Adressen akzeptiert der Pool, deren Versionsbytes sind **nicht gemessen**. Token-Adressen und Adressen anderer Coins werden abgelehnt.
 - Dashboard: Kopf „DeepDance Bitcoin Cash II Solo Node“, SHA-256-Hinweis, Projekt-Reiter, Spendenzeile, zweisprachig (DE/EN).
-- Geprüft: 607 Python- und 66 Frontend-Tests, 15 Browser-Tests; gegen einen **echten BCH2 Core 29.2.0 im Regtest** fand der Pool 3 Blöcke, die die Node annahm. **Nicht geprüft:** Mainnet, Docker-Bau, Raspberry Pi 5, Umbrel/5tratumOS, echter Blockfund mit einem Miner.
-- Hinweis: BCH2 plant für Mai 2027 „Faster Blocks“ (1-Minuten-Blöcke). Dafür kann ein Update nötig werden.
+- Geprüft: 607 Python- und 66 Frontend-Tests, 15 Browser-Tests; **im GitHub-Lauf gegen die echte Node v27.0.4 im Regtest** fand der Pool 3 Blöcke, die die Node annahm (Workflow „Regtest gegen echte Node“). **Nicht geprüft:** Mainnet-Blockbau, Raspberry Pi 5, Umbrel/5tratumOS, echter Blockfund mit einem Miner.

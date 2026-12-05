@@ -11,10 +11,12 @@ Aufruf auf dem Pi: `curl -s https://raw.githubusercontent.com/<OWNER>/bch2-solo-
 
 | Offen | Status |
 |---|---|
-| Vorlagenform, Coinbase (1 Ausgabe, Tx-Version 2), Blockannahme | **im Regtest gegen BCH2 Core 29.2.0 geprüft** (3 Blöcke); Mainnet ungeprüft |
-| `validateaddress` liefert scriptPubKey | im Regtest geprüft (Adresse wird akzeptiert); Mainnet ungeprüft |
-| Docker-Build, amd64 und arm64 | ungebaut |
+| Vorlagenform, Coinbase (Auszahlung + Witness-Commitment), Blockannahme | **im Regtest gegen die echte Node v27.0.4 geprüft** (3 Blöcke, GitHub-Lauf); Mainnet ungeprüft |
+| Adress-Präfixe | `bitcoincashii:` (Hauptnetz), `bchiitest:`, `bchreg:` an der Node gemessen |
+| Alte Base58-Adressen | Versionsbytes ungemessen (die Node erzeugt keine) |
+| Docker-Build, amd64 und arm64 | im GitHub-Lauf; Image-Start auf dem Pi ungetestet |
+| Binary startet in `debian:bookworm-slim` (amd64) | geprüft (alle Bibliotheken gefunden) |
 | Start des arm64-Binaries auf dem Pi 5 | ungetestet (kein jemalloc, 64-KB-Ausrichtung, spricht dafür) |
 | Reife 100 | ungeprüft |
 | Echter Blockfund | nicht erfolgt |
-| Faster Blocks (1-Minuten-Blöcke, geplant Mai 2027) | nicht berücksichtigt; ein Update des Pools kann nötig werden |
+| Faster Blocks / spätere Netz-Upgrades | nicht berücksichtigt; ein Update des Pools kann nötig werden |
