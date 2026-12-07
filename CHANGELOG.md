@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.1.1
+- Neues Icon je Coin (Farbverlauf, eigene Farbe); Tab-Symbol des Dashboards ist jetzt dasselbe wie das Icon im App Store. Keine Funktionsänderung.
+
 ## 0.1.0
 Erste Version des BCH2 Solo Pools. Der Pool-Kern (Segwit-Coinbase mit Witness-Commitment) stammt aus dem DigiByte Solo Pool, die Adressen (CashAddr) und die Oberfläche aus dem Bitcoin Cash Solo Pool.
 - Node: **Bitcoin Cash II Core 27.0.4** (offizielles Release-Binary von GitLab, MIT; amd64 und arm64; SHA256 gegen die SHA256SUMS des Releases geprüft). P2P 8339, RPC 8342 (intern).
