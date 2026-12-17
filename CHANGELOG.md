@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.1.4
+- Die Einstellungen zeigen ganz oben die **laufende Version** (auch in `/api/settings` und `/api/health` als `version`), damit man nach einem Update sieht, ob die neue Version wirklich läuft.
+- **Fehler behoben: Die Einstellungen „Datenbank-Cache“, „Maximale Verbindungen“ und „Speicher begrenzen“ wurden nur gespeichert und nie an die Node weitergegeben.** Jetzt schreibt der Pool sie in `node-tuning.env`, die die Node beim Start liest (nur Werte, die vom Standard abweichen). Sie wirken nach einem Neustart der App; liest die Node die Datei vor dem Pool, braucht es einen zweiten Neustart. Nicht mit einer echten Node getestet.
+- „Speicher begrenzen“ heißt jetzt **„Prune-Modus (Speicher begrenzen)“**, mit klarerem Hilfetext.
+
 ## 0.1.3
 - Spendenzeile (Projekt-Reiter): Die erste Adresse ist eine Bitcoin-Cash-Adresse und heißt jetzt „BCH“ (vorher „BCH2“). Es gibt keine BCH2-Spendenadresse. Keine weitere Änderung.
 
