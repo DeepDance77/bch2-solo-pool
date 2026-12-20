@@ -12,6 +12,8 @@ Eigene Bitcoin Cash II Full Node mit Stratum-V1-Solo-Mining-Pool für Raspberry 
 ## Status: in Entwicklung (0.1.0)
 Getestet gegen eine simulierte Node **und** gegen die echte Bitcoin-Cash-II-Node v27.0.4 im Regtest (im GitHub-Lauf: drei vom Pool gefundene Blöcke wurden von der Node angenommen, Messwerte in [`docs/01-messung.md`](docs/01-messung.md)). **Nicht gelaufen:** Mainnet, Raspberry Pi, umbrelOS, 5tratumOS, echter Blockfund mit einem Miner. Die Mining-Funktion ist **nicht als produktionsreif freigegeben**. Offene Prüfungen: [`docs/LIVE-CHECKS.md`](docs/LIVE-CHECKS.md). Die Node ist das offizielle Release-Binary von GitLab; es nutzt kein jemalloc und hat ein aarch64-Paket, ist auf dem Raspberry Pi 5 aber ungetestet ([`docs/03-node.md`](docs/03-node.md)). **Bitcoin Cash II ist ein junges, kaum gehandeltes Projekt** (Start März 2026; im April 2026 gab es eine Kettenspaltung mit Pflicht-Update): Der Wert eines gefundenen Blocks ist unsicher.
 
+**Mainnet (Meldung des Betreibers, 2026-12-20, nicht nachgeprüft):** Node synchronisiert, Miner angebunden, Pool bekommt Jobs und nimmt Shares an. Kein Blockfund, kein Dauertest; weiterhin nicht produktionsreif freigegeben. Einzelheiten: [`docs/LIVE-CHECKS.md`](docs/LIVE-CHECKS.md).
+
 Läuft neben den anderen Solo Pools (Peercoin, eCash, DigiByte) auf demselben Pi: eigene Ports (Dashboard 8784, Stratum 9880, P2P 8339).
 
 ## Systemvoraussetzungen

@@ -20,3 +20,7 @@ Aufruf auf dem Pi: `curl -s https://raw.githubusercontent.com/<OWNER>/bch2-solo-
 | Reife 100 | ungeprüft |
 | Echter Blockfund | nicht erfolgt |
 | Faster Blocks / spätere Netz-Upgrades | nicht berücksichtigt; ein Update des Pools kann nötig werden |
+
+## Im Mainnet gemeldet (Betreiber, Stand 2026-12-20)
+- [x] Node synchronisiert, Miner angebunden, Pool bekommt Jobs und nimmt Shares an. Quelle: Meldung des Betreibers im Chat („alles erledigt und grün“), **ohne Logs, Messwerte oder Fotos**; von uns nicht nachgeprüft.
+- **Kein Blockfund** gemeldet. Ein Dauertest (mehrere Tage, Neustarts, Node im Rückstand) ist nicht belegt. Der Pool bleibt **nicht produktionsreif freigegeben**.
